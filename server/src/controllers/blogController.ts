@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { ResultSetHeader, RowDataPacket } from "mysql2";
 import pool from "../config/db";
 import cloudinary from "../config/cloudinary";
+import { cleanHtml, textLength } from "../utils/sanitize";
 
 const uploadToCloudinary = (buffer: Buffer): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -27,18 +28,15 @@ const removeImage = async (url: string) => {
 const validate = (body: any, imageRequired: boolean, hasFile: boolean) => {
   const errors: Record<string, string> = {};
   const title = (body.title ?? "").trim();
-  const description = (body.description ?? "").trim();
-  const date = body.publish_date ?? "";
+  const description = cleanHtml((body.description ?? "").trim());
 
   if (title.length < 3 || title.length > 255)
     errors.title = "Title must be 3 to 255 characters";
-  if (description.length < 10)
+  if (textLength(description) < 10)
     errors.description = "Description must be at least 10 characters";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date)))
-    errors.publish_date = "Publish date must be a valid date (YYYY-MM-DD)";
   if (imageRequired && !hasFile) errors.image = "Image is required";
 
-  return { errors, title, description, date };
+  return { errors, title, description };
 };
 
 export const getBlogs = async (_req: Request, res: Response) => {
@@ -73,13 +71,13 @@ export const getBlog = async (req: Request, res: Response) => {
 };
 
 export const createBlog = async (req: Request, res: Response) => {
-  const { errors, title, description, date } = validate(req.body, true, !!req.file);
+  const { errors, title, description } = validate(req.body, false, !!req.file);
   if (Object.keys(errors).length) return res.status(400).json({ errors });
 
-  const imageUrl = await uploadToCloudinary(req.file!.buffer);
+  const imageUrl = req.file ? await uploadToCloudinary(req.file.buffer) : null;
   const [result] = await pool.query<ResultSetHeader>(
-    "INSERT INTO blogs (user_id, title, description, image, publish_date) VALUES (?, ?, ?, ?, ?)",
-    [req.user!.id, title, description, imageUrl, date]
+    "INSERT INTO blogs (user_id, title, description, image, publish_date) VALUES (?, ?, ?, ?, CURDATE())",
+    [req.user!.id, title, description, imageUrl]
   );
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT b.*, u.name AS author_name
@@ -99,19 +97,19 @@ export const updateBlog = async (req: Request, res: Response) => {
   if (existing[0].user_id !== req.user!.id)
     return res.status(403).json({ message: "You can only edit your own posts" });
 
-  const { errors, title, description, date } = validate(req.body, false, !!req.file);
+  const { errors, title, description } = validate(req.body, false, !!req.file);
   if (Object.keys(errors).length) return res.status(400).json({ errors });
 
-  let imageUrl: string = existing[0].image;
-  if (req.file) {
-    imageUrl = await uploadToCloudinary(req.file.buffer);
-    await removeImage(existing[0].image);
-  }
+  const oldImage: string | null = existing[0].image;
+  let imageUrl: string | null = oldImage;
+  if (req.file) imageUrl = await uploadToCloudinary(req.file.buffer);
+  else if (req.body.remove_image === "true") imageUrl = null;
 
   await pool.query(
-    "UPDATE blogs SET title = ?, description = ?, image = ?, publish_date = ? WHERE id = ?",
-    [title, description, imageUrl, date, req.params.id]
+    "UPDATE blogs SET title = ?, description = ?, image = ? WHERE id = ?",
+    [title, description, imageUrl, req.params.id]
   );
+  if (oldImage && oldImage !== imageUrl) await removeImage(oldImage);
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT b.*, u.name AS author_name
      FROM blogs b JOIN users u ON u.id = b.user_id
@@ -131,6 +129,6 @@ export const deleteBlog = async (req: Request, res: Response) => {
     return res.status(403).json({ message: "You can only delete your own posts" });
 
   await pool.query("DELETE FROM blogs WHERE id = ?", [req.params.id]);
-  await removeImage(existing[0].image);
+  if (existing[0].image) await removeImage(existing[0].image);
   res.json({ message: "Blog deleted" });
 };

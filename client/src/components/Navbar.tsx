@@ -28,12 +28,12 @@ export default function Navbar() {
   return (
     <header className="border-b border-rule">
       <div className="mx-auto flex max-w-5xl flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-6 py-6">
-        <Link href="/" className="font-display text-2xl font-medium italic tracking-tight">
+        <Link href="/" className="text-2xl font-semibold tracking-tight">
           Blog Management
         </Link>
 
         <nav aria-label="Main" className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-base">
-          {navLink("/blogs", "Essays")}
+          {navLink("/", "Home")}
           {!loading && user && (
             <>
               {navLink("/dashboard", "My posts")}

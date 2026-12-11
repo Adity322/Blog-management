@@ -4,8 +4,7 @@ A full-stack blogging platform. Anyone can read posts; registered users can writ
 
 - **Live site**: https://blog-management-dun.vercel.app
 - **API**: https://blog-management-ppnv.onrender.com
-- **Refrence video**: Watch on Google Drive
-
+- **Reference video**: [Watch on Google Drive](https://drive.google.com/file/d/185goENDXXvBLy6K0L3EB7ogRfRPa9IHZ/view)
 ## Features
 
 **For readers (no account needed)**

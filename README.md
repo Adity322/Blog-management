@@ -3,7 +3,7 @@
 A full-stack blogging platform. Anyone can read posts; registered users can write, edit and delete **their own** posts. Built with a Next.js frontend, an Express REST API and a MySQL database, with images stored on Cloudinary.
 
 - **Live site**: https://blog-management-dun.vercel.app
-- **API**: https://blog-management-ppnv.onrender.com
+- **API**: https://blog-management-ppnv.onrender.com/api/health
 - **Reference video**: [Watch on Google Drive](https://drive.google.com/file/d/185goENDXXvBLy6K0L3EB7ogRfRPa9IHZ/view)
 ## Features
 

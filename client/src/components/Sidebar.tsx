@@ -91,7 +91,7 @@ export default function Sidebar() {
       href={href}
       onClick={() => setOpen(false)}
       aria-current={isActive(href) ? "page" : undefined}
-      className="flex items-center gap-3 rounded-sm px-3 py-2.5 text-muted transition-colors hover:bg-ink/5 hover:text-ink aria-[current=page]:bg-accent/10 aria-[current=page]:text-accent"
+      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-muted transition-colors hover:bg-ink/5 hover:text-ink aria-[current=page]:bg-sand aria-[current=page]:text-accent"
     >
       <Svg>{icon}</Svg>
       <span>{label}</span>

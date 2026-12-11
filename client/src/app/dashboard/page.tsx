@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -24,16 +25,20 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!user) return;
     let active = true;
+
     fetch("/api/blogs/mine")
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data: Blog[]) => active && setBlogs(data))
       .catch(() => active && setError("Could not load your posts."));
+
     return () => {
       active = false;
     };
   }, [user]);
 
-  if (loading || !user) return <p className="py-16 text-muted">Loading…</p>;
+  if (loading || !user) {
+    return <p className="py-16 text-muted">Loading…</p>;
+  }
 
   return (
     <section className="py-10 md:py-14">
@@ -42,6 +47,7 @@ export default function DashboardPage() {
           <h1 className="text-4xl md:text-5xl">
             My <em className="text-accent">posts</em>
           </h1>
+
           {blogs && (
             <p className="mt-2 text-muted">
               {blogs.length === 0
@@ -50,24 +56,38 @@ export default function DashboardPage() {
             </p>
           )}
         </div>
+
         <Link
           href="/blogs/new"
-          className="bg-accent px-6 py-2.5 text-paper transition-opacity hover:opacity-90"
+          className="rounded-full bg-accent px-6 py-2.5 text-paper transition-opacity hover:opacity-90"
         >
           Write a post
         </Link>
       </div>
 
-      {error && <p role="alert" className="mt-10 text-red-700">{error}</p>}
-      {!error && blogs === null && <p className="mt-10 text-muted">Loading…</p>}
+      {error && (
+        <p role="alert" className="mt-10 text-red-700">
+          {error}
+        </p>
+      )}
+
+      {!error && blogs === null && (
+        <p className="mt-10 text-muted">Loading…</p>
+      )}
 
       {blogs && blogs.length === 0 && (
-        <div className="mt-10 border border-dashed border-rule bg-white/40 px-6 py-16 text-center">
-          <p className="font-display text-2xl">Your first story starts here</p>
-          <p className="mt-2 text-muted">Posts you write will show up on this page.</p>
+        <div className="mt-10 rounded-[2rem] border border-dashed border-rule bg-sand px-6 py-16 text-center">
+          <p className="font-display text-2xl">
+            Your first story starts here
+          </p>
+
+          <p className="mt-2 text-muted">
+            Posts you write will show up on this page.
+          </p>
+
           <Link
             href="/blogs/new"
-            className="mt-6 inline-block bg-accent px-6 py-2.5 text-paper hover:opacity-90"
+            className="mt-6 inline-block rounded-full bg-accent px-6 py-2.5 text-paper hover:opacity-90"
           >
             Write your first post
           </Link>
@@ -75,23 +95,28 @@ export default function DashboardPage() {
       )}
 
       {blogs && blogs.length > 0 && (
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-10 grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
           {blogs.map((b) => {
             const text = stripHtml(b.description);
+
             return (
               <li
                 key={b.id}
-                className="flex flex-col overflow-hidden border border-rule bg-white/60 transition-shadow hover:shadow-md"
+                className="group flex flex-col rounded-[2rem] bg-sand p-5 transition-shadow duration-300 hover:shadow-xl hover:shadow-ink/5"
               >
-                <Link href={`/blogs/${b.id}`} aria-label={`Open ${b.title}`} className="block">
-                  <div className="relative h-44 w-full bg-rule/40">
+                <Link
+                  href={`/blogs/${b.id}`}
+                  aria-label={`Open ${b.title}`}
+                  className="block"
+                >
+                  <div className="relative h-44 w-full overflow-hidden rounded-3xl bg-accent/10">
                     {b.image ? (
                       <Image
                         src={b.image}
                         alt=""
                         fill
                         sizes="(min-width: 1280px) 340px, (min-width: 640px) 45vw, 100vw"
-                        className="object-cover"
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     ) : (
                       <span
@@ -104,16 +129,23 @@ export default function DashboardPage() {
                   </div>
                 </Link>
 
-                <div className="flex flex-1 flex-col p-5">
+                <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
                   <p className="font-sans text-xs uppercase tracking-widest text-muted">
                     {formatTimestamp(b.created_at)}
                   </p>
+
                   <h2 className="mt-2 text-2xl">
-                    <Link href={`/blogs/${b.id}`} className="hover:text-accent">
+                    <Link
+                      href={`/blogs/${b.id}`}
+                      className="hover:text-accent"
+                    >
                       {b.title}
                     </Link>
                   </h2>
-                  <p className="mt-2 line-clamp-3 flex-1 text-base text-muted">{text}</p>
+
+                  <p className="mt-2 line-clamp-3 flex-1 text-base text-muted">
+                    {text}
+                  </p>
 
                   <div className="mt-5 flex items-center gap-5 border-t border-rule pt-4 text-base">
                     <Link
@@ -122,12 +154,14 @@ export default function DashboardPage() {
                     >
                       Edit
                     </Link>
+
                     <button
                       onClick={() => setDeleting(b)}
                       className="text-red-700 underline-offset-4 hover:underline"
                     >
                       Delete
                     </button>
+
                     <Link
                       href={`/blogs/${b.id}`}
                       className="ml-auto text-muted underline-offset-4 hover:text-ink hover:underline"
@@ -148,7 +182,9 @@ export default function DashboardPage() {
           title={deleting.title}
           onClose={() => setDeleting(null)}
           onDeleted={() => {
-            setBlogs((list) => list && list.filter((x) => x.id !== deleting.id));
+            setBlogs(
+              (list) => list && list.filter((x) => x.id !== deleting.id)
+            );
             setDeleting(null);
           }}
         />

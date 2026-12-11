@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBlog, formatDate } from "@/lib/api";
+import { getBlog } from "@/lib/api";
+import { formatDate } from "@/lib/format";
 
 export default async function BlogDetailPage({
   params,

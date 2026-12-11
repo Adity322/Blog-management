@@ -12,6 +12,8 @@ const uploadToCloudinary = (buffer: Buffer): Promise<string> =>
       })
       .end(buffer);
   });
+
+// Extracts "blog-app/abc123" from a Cloudinary URL so we can delete the image
 const publicIdFromUrl = (url: string): string | null => {
   const match = url.match(/\/upload\/(?:v\d+\/)?(.+)\.[a-z]+$/i);
   return match ? match[1] : null;
@@ -41,14 +43,29 @@ const validate = (body: any, imageRequired: boolean, hasFile: boolean) => {
 
 export const getBlogs = async (_req: Request, res: Response) => {
   const [rows] = await pool.query<RowDataPacket[]>(
-    "SELECT * FROM blogs ORDER BY publish_date DESC, id DESC"
+    `SELECT b.*, u.name AS author_name
+     FROM blogs b JOIN users u ON u.id = b.user_id
+     ORDER BY b.publish_date DESC, b.id DESC`
+  );
+  res.json(rows);
+};
+
+export const getMyBlogs = async (req: Request, res: Response) => {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT b.*, u.name AS author_name
+     FROM blogs b JOIN users u ON u.id = b.user_id
+     WHERE b.user_id = ?
+     ORDER BY b.publish_date DESC, b.id DESC`,
+    [req.user!.id]
   );
   res.json(rows);
 };
 
 export const getBlog = async (req: Request, res: Response) => {
   const [rows] = await pool.query<RowDataPacket[]>(
-    "SELECT * FROM blogs WHERE id = ?",
+    `SELECT b.*, u.name AS author_name
+     FROM blogs b JOIN users u ON u.id = b.user_id
+     WHERE b.id = ?`,
     [req.params.id]
   );
   if (rows.length === 0) return res.status(404).json({ message: "Blog not found" });
@@ -61,11 +78,13 @@ export const createBlog = async (req: Request, res: Response) => {
 
   const imageUrl = await uploadToCloudinary(req.file!.buffer);
   const [result] = await pool.query<ResultSetHeader>(
-    "INSERT INTO blogs (title, description, image, publish_date) VALUES (?, ?, ?, ?)",
-    [title, description, imageUrl, date]
+    "INSERT INTO blogs (user_id, title, description, image, publish_date) VALUES (?, ?, ?, ?, ?)",
+    [req.user!.id, title, description, imageUrl, date]
   );
   const [rows] = await pool.query<RowDataPacket[]>(
-    "SELECT * FROM blogs WHERE id = ?",
+    `SELECT b.*, u.name AS author_name
+     FROM blogs b JOIN users u ON u.id = b.user_id
+     WHERE b.id = ?`,
     [result.insertId]
   );
   res.status(201).json(rows[0]);
@@ -77,6 +96,8 @@ export const updateBlog = async (req: Request, res: Response) => {
     [req.params.id]
   );
   if (existing.length === 0) return res.status(404).json({ message: "Blog not found" });
+  if (existing[0].user_id !== req.user!.id)
+    return res.status(403).json({ message: "You can only edit your own posts" });
 
   const { errors, title, description, date } = validate(req.body, false, !!req.file);
   if (Object.keys(errors).length) return res.status(400).json({ errors });
@@ -92,7 +113,9 @@ export const updateBlog = async (req: Request, res: Response) => {
     [title, description, imageUrl, date, req.params.id]
   );
   const [rows] = await pool.query<RowDataPacket[]>(
-    "SELECT * FROM blogs WHERE id = ?",
+    `SELECT b.*, u.name AS author_name
+     FROM blogs b JOIN users u ON u.id = b.user_id
+     WHERE b.id = ?`,
     [req.params.id]
   );
   res.json(rows[0]);
@@ -104,6 +127,8 @@ export const deleteBlog = async (req: Request, res: Response) => {
     [req.params.id]
   );
   if (existing.length === 0) return res.status(404).json({ message: "Blog not found" });
+  if (existing[0].user_id !== req.user!.id)
+    return res.status(403).json({ message: "You can only delete your own posts" });
 
   await pool.query("DELETE FROM blogs WHERE id = ?", [req.params.id]);
   await removeImage(existing[0].image);

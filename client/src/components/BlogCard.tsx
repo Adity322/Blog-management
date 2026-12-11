@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Blog } from "@/types/blog";
-import { formatDate } from "@/lib/api";
+import { formatDate } from "@/lib/format";
 
 export default function BlogCard({ blog }: { blog: Blog }) {
   return (

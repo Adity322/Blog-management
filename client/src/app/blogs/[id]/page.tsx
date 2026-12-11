@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBlog, getBlogs } from "@/lib/api";
+import { getBlog, getBlogsPage } from "@/lib/api";
+import { Blog } from "@/types/blog";
 import { formatTimestamp } from "@/lib/format";
 import { isHtml } from "@/lib/html";
 import BackLink from "@/components/BackLink";
@@ -15,7 +16,9 @@ export default async function BlogDetailPage({
   const { id } = await params;
   const blog = await getBlog(id);
   if (!blog) notFound();
-  const more = (await getBlogs().catch(() => [])).filter((b) => b.id !== blog.id).slice(0, 4);
+  const more = (await getBlogsPage({ limit: 5 }).catch(() => ({ items: [] as Blog[] }))).items
+    .filter((b) => b.id !== blog.id)
+    .slice(0, 4);
 
   return (
     <div className="py-8 md:py-10">

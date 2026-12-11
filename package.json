@@ -19,13 +19,6 @@
   },
   "homepage": "https://github.com/Adity322/Blog-management#readme",
   "devDependencies": {
-    "@types/cookie-parser": "^1.4.10",
-    "@types/jsonwebtoken": "^9.0.10",
     "concurrently": "^10.1.0"
-  },
-  "dependencies": {
-    "bcryptjs": "^3.0.3",
-    "cookie-parser": "^1.4.7",
-    "jsonwebtoken": "^9.0.3"
   }
 }

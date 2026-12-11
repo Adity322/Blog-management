@@ -37,13 +37,37 @@ const validate = (body: any, imageRequired: boolean, hasFile: boolean) => {
   return { errors, title, description };
 };
 
-export const getBlogs = async (_req: Request, res: Response) => {
+const toPositiveInt = (v: unknown): number | null => {
+  const n = typeof v === "string" ? Number.parseInt(v, 10) : NaN;
+  return Number.isInteger(n) && n > 0 ? n : null;
+};
+export const getBlogs = async (req: Request, res: Response) => {
+  const limit = Math.min(toPositiveInt(req.query.limit) ?? 10, 50);
+  const cursor = toPositiveInt(req.query.cursor);
+  const excludeUser = toPositiveInt(req.query.exclude_user);
+
+  const where: string[] = [];
+  const params: number[] = [];
+  if (cursor) {
+    where.push("b.id < ?");
+    params.push(cursor);
+  }
+  if (excludeUser) {
+    where.push("b.user_id <> ?");
+    params.push(excludeUser);
+  }
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT b.*, u.name AS author_name
-     FROM blogs b JOIN users u ON u.id = b.user_id
-     ORDER BY b.publish_date DESC, b.id DESC`
+     FROM blogs b STRAIGHT_JOIN users u ON u.id = b.user_id
+     ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
+     ORDER BY b.id DESC
+     LIMIT ?`,
+    [...params, limit + 1]
   );
-  res.json(rows);
+
+  const hasMore = rows.length > limit;
+  const items = hasMore ? rows.slice(0, limit) : rows;
+  res.json({ items, nextCursor: hasMore ? items[items.length - 1].id : null });
 };
 
 export const getMyBlogs = async (req: Request, res: Response) => {

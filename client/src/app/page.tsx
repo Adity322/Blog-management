@@ -1,11 +1,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { getBlogs } from "@/lib/api";
+import { cookies } from "next/headers";
+import { getBlogsPage } from "@/lib/api";
 import { stripHtml } from "@/lib/html";
 import { Blog } from "@/types/blog";
 import { formatTimestamp } from "@/lib/format";
-import BlogGrid from "@/components/BlogGrid";
+import BlogCard from "@/components/BlogCard";
+import MoreBlogsButton from "@/components/MoreBlogsButton";
 
 function Cover({
   blog,
@@ -69,16 +71,18 @@ function SectionHead({
 }
 
 export default async function HomePage() {
-  const blogs = [...(await getBlogs())].sort(
-    (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)
-  );
+  const [{ items: blogs, nextCursor }, cookieStore] = await Promise.all([
+    getBlogsPage({ limit: 4 }),
+    cookies(),
+  ]);
+  const hasSession = cookieStore.has("token");
+  const hasMore = nextCursor !== null;
 
   const [featured, ...rest] = blogs;
   const fresh = rest.slice(0, 3);
 
   return (
     <>
-      {/* Hero Section */}
       <section className="grid items-center gap-10 border-b border-rule py-12 md:grid-cols-[1.1fr_.9fr] md:py-16">
         <div>
           <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-accent">
@@ -112,8 +116,6 @@ export default async function HomePage() {
           className="mx-auto h-auto w-full max-w-md rounded-[2rem]"
         />
       </section>
-
-      {/* Empty State */}
       {!featured && (
         <div className="mt-12 rounded-2xl bg-sand px-6 py-20 text-center">
           <p className="serif text-3xl">No posts yet</p>
@@ -126,8 +128,6 @@ export default async function HomePage() {
           </Link>
         </div>
       )}
-
-      {/* Latest Story */}
       {featured && (
         <section>
           <SectionHead
@@ -162,8 +162,6 @@ export default async function HomePage() {
           </Link>
         </section>
       )}
-
-      {/* Freshly Written */}
       {fresh.length > 0 && (
         <section>
           <SectionHead
@@ -198,16 +196,22 @@ export default async function HomePage() {
           </div>
         </section>
       )}
-
-      {/* All Stories */}
-      {blogs.length > 4 && (
+      {hasMore && (
         <section>
           <SectionHead
             title="All stories"
-            text="Browse everything, or pick an author."
+            text="The newest posts. There is plenty more to read."
           />
 
-          <BlogGrid blogs={blogs} />
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+            {blogs.map((blog) => (
+              <BlogCard key={blog.id} blog={blog} />
+            ))}
+          </div>
+
+          <div className="mt-10 flex justify-center">
+            <MoreBlogsButton hasSession={hasSession} />
+          </div>
         </section>
       )}
     </>

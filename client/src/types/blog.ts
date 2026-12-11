@@ -9,3 +9,8 @@ export interface Blog {
   created_at: string;
   updated_at: string;
 }
+
+export interface BlogPage {
+  items: Blog[];
+  nextCursor: number | null;
+}

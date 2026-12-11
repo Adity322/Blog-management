@@ -2,34 +2,9 @@
 
 A full-stack blogging platform. Anyone can read posts; registered users can write, edit and delete **their own** posts. Built with a Next.js frontend, an Express REST API and a MySQL database, with images stored on Cloudinary.
 
-- **Live site:** _add the Vercel URL after deploying_
-- **API:** _add the Render URL after deploying_
-- **Repository:** https://github.com/Adity322/Blog-management
-
----
-
-## Table of contents
-
-1. [Features](#features)
-2. [How the assignment requirements are met](#how-the-assignment-requirements-are-met)
-3. [Tech stack](#tech-stack)
-4. [Architecture](#architecture)
-5. [Project structure](#project-structure)
-6. [Getting started (local setup)](#getting-started-local-setup)
-7. [Environment variables](#environment-variables)
-8. [Available scripts](#available-scripts)
-9. [Database](#database)
-10. [API reference](#api-reference)
-11. [Frontend pages](#frontend-pages)
-12. [Authentication and security](#authentication-and-security)
-13. [Validation rules](#validation-rules)
-14. [Pagination and performance](#pagination-and-performance)
-15. [Deployment](#deployment)
-16. [Testing the API with curl](#testing-the-api-with-curl)
-17. [Troubleshooting](#troubleshooting)
-18. [Known limitations and next steps](#known-limitations-and-next-steps)
-
----
+- **Live site**: https://blog-management-dun.vercel.app
+- **API**: https://blog-management-ppnv.onrender.com
+- **Refrence video**: Watch on Google Drive
 
 ## Features
 
@@ -83,27 +58,6 @@ A full-stack blogging platform. Anyone can read posts; registered users can writ
 | Uploads | `multer` (in-memory) → Cloudinary |
 | Sanitising | `sanitize-html` (post bodies) |
 
----
-
-## Architecture
-
-```
- Browser
-    │   (all requests go to one origin: the Next.js app)
-    ▼
- Next.js  :3000  ──────────────  pages, server components
-    │   rewrites  /api/*  →  API_URL/api/*
-    ▼
- Express  :5001  ──────────────  REST API, auth, validation
-    │                    │
-    ▼                    ▼
- MySQL                Cloudinary
- (users, blogs)       (post images)
-```
-
-The browser only ever talks to the Next.js origin. Next.js forwards `/api/*` requests to the Express server (configured in `client/next.config.ts`). This keeps the login cookie **same-origin**, so it works the same locally and in production without third-party-cookie problems.
-
----
 
 ## Project structure
 
@@ -289,67 +243,6 @@ Real `.env` files are git-ignored. Only the `*.example` templates are committed.
 
 > The browser never sees `API_URL` or any secret. Nothing in the client uses a `NEXT_PUBLIC_` variable. Next.js reads `API_URL` when it builds the proxy rewrite, so set it **before** building or deploying.
 
----
-
-## Available scripts
-
-**Root** (`Blog-management/`)
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | Runs the API and the frontend together |
-| `npm run install:all` | Installs dependencies in `server/` and `client/` |
-
-**Server** (`server/`)
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | API with auto-restart (`ts-node-dev`) |
-| `npm run build` | Compiles TypeScript to `server/dist` |
-| `npm start` | Runs the compiled build (`node dist/index.js`) |
-
-**Client** (`client/`)
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | Next.js dev server |
-| `npm run build` | Production build |
-| `npm start` | Runs the production build |
-| `npm run lint` | ESLint |
-
----
-
-## Database
-
-Two tables, defined in `server/schema.sql`:
-
-**`users`**
-
-| Column | Type | Notes |
-|---|---|---|
-| `id` | INT, PK, auto-increment | |
-| `name` | VARCHAR(100) | required |
-| `email` | VARCHAR(255) | required, **unique**, stored lowercase |
-| `password_hash` | VARCHAR(255) | bcrypt hash, never returned by the API |
-| `created_at` | TIMESTAMP | |
-
-**`blogs`**
-
-| Column | Type | Notes |
-|---|---|---|
-| `id` | INT, PK, auto-increment | |
-| `user_id` | INT, FK → `users.id` | author; `ON DELETE CASCADE` |
-| `title` | VARCHAR(255) | required |
-| `description` | TEXT | the post body (sanitised HTML) |
-| `image` | VARCHAR(255) | Cloudinary URL |
-| `publish_date` | DATE | set to the current date by the server on creation |
-| `created_at`, `updated_at` | TIMESTAMP | managed by MySQL |
-
-Relationship: one user has many blogs. Deleting a user deletes their posts.
-
-Images are stored as URLs, not as files or blobs, which keeps the database small.
-
----
 
 ## API reference
 
@@ -391,40 +284,6 @@ Request bodies are JSON for auth routes and `multipart/form-data` for creating o
 | `cursor` | none | `nextCursor` from the previous response. Omit for the first page |
 | `exclude_user` | none | Hide posts by this user id (used by the logged-in "Read articles" page) |
 
-Response:
-
-```json
-{
-  "items": [
-    {
-      "id": 42,
-      "user_id": 3,
-      "title": "Example post",
-      "description": "<p>Body as sanitised HTML</p>",
-      "image": "https://res.cloudinary.com/.../blog-app/abc.jpg",
-      "publish_date": "2026-12-11",
-      "author_name": "Alice",
-      "created_at": "2026-12-11 10:43:56",
-      "updated_at": "2026-12-11 10:43:56"
-    }
-  ],
-  "nextCursor": 41
-}
-```
-
-`nextCursor` is `null` on the last page.
-
-### Errors
-
-| Status | When | Body |
-|---|---|---|
-| `400` | Validation failed, or wrong image type/size | `{ "errors": { "title": "...", "image": "..." } }` |
-| `401` | Not logged in, session expired, or wrong email/password | `{ "message": "..." }` |
-| `403` | Editing or deleting someone else's post | `{ "message": "You can only edit your own posts" }` |
-| `404` | Post not found | `{ "message": "Blog not found" }` |
-| `409` | Email already registered | `{ "errors": { "email": "..." } }` |
-| `500` | Unexpected error (details are logged on the server only) | `{ "message": "Something went wrong" }` |
-
 ---
 
 ## Frontend pages
@@ -457,23 +316,6 @@ Logged-out users who open a protected page are redirected to `/login`. The API e
 - **SQL** always uses parameterised queries.
 - **Secrets** live only in `.env` files that are git-ignored.
 
----
-
-## Validation rules
-
-Enforced in the browser and again on the server. The server is the source of truth.
-
-| Field | Rule |
-|---|---|
-| Name | 2 to 100 characters |
-| Email | valid format, up to 255 characters, unique |
-| Password | 8 to 72 characters |
-| Post title | 3 to 255 characters |
-| Post body | at least 10 characters of text (HTML tags are not counted) |
-| Cover image | required when creating; JPG, PNG or WEBP; 10 MB maximum |
-
----
-
 ## Pagination and performance
 
 The lists use **keyset (cursor) pagination** rather than `OFFSET`:
@@ -487,57 +329,3 @@ The lists use **keyset (cursor) pagination** rather than `OFFSET`:
 On the frontend, `InfiniteBlogList` uses an `IntersectionObserver` to request the next page about 400px before the reader reaches the bottom. It shows a loading message, a "Try again" button if a request fails, and an end-of-list message.
 
 ---
-
-## Deployment
-
-Recommended setup: **Vercel** (frontend), **Render** (API), a **hosted MySQL** service and **Cloudinary** (already hosted). Free-tier terms change often, so check each provider's current limits before relying on them. Render's free plan, for example, puts idle services to sleep and the first request after that can take around a minute.
-
-### 1. Database
-
-1. Create a MySQL database with a provider such as Aiven or Railway.
-2. Run the schema against it. Hosted providers usually give you a database name and may not allow `CREATE DATABASE`, so either edit the first two lines of `server/schema.sql` to match your database name or run only the two `CREATE TABLE` statements.
-3. Keep the host, port, user, password and database name for step 2.
-
-> If your provider requires TLS/SSL for connections, the connection pool in `server/src/config/db.ts` will need an `ssl` option added. The project does not configure that by default.
-
-### 2. API on Render
-
-Create a **Web Service** from the GitHub repo:
-
-| Setting | Value |
-|---|---|
-| Root Directory | `server` |
-| Build Command | `npm install --include=dev && npm run build` |
-| Start Command | `npm start` |
-
-The `--include=dev` flag is needed because the TypeScript compiler is a dev dependency and Render sets `NODE_ENV=production`.
-
-Environment variables: every variable from the `server/.env` table, with:
-- `NODE_ENV=production`
-- `CLIENT_URL` = your Vercel URL (no trailing slash)
-- `DB_*` = your hosted database details
-- a **new, long random** `JWT_SECRET`
-
-Do not set `PORT`; Render provides it. Check `https://<your-api>.onrender.com/api/health` shows `connected`.
-
-### 3. Frontend on Vercel
-
-Import the GitHub repo and set:
-
-| Setting | Value |
-|---|---|
-| Root Directory | `client` |
-| Framework preset | Next.js |
-| Environment variable | `API_URL` = your Render URL (no trailing slash) |
-
-Deploy, then put the final Vercel URL into the API's `CLIENT_URL` on Render and redeploy the API.
-
-### 4. After deploying
-
-- Register, log in, create a post with an image, edit it, delete it.
-- Reload after logging in to confirm the session persists.
-- Log in as a second user and confirm they cannot edit the first user's post.
-- Add the live URLs at the top of this README.
-
----
-

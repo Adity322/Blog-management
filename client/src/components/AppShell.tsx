@@ -1,14 +1,10 @@
 "use client";
-
 import { ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
-
-// Logged-in users get a sidebar and a wider content area; visitors keep the top bar.
-// `hasSession` comes from the server (is there a login cookie?) so the right layout
-// shows straight away instead of flashing the top bar first.
 export default function AppShell({
   children,
   hasSession,
@@ -17,7 +13,8 @@ export default function AppShell({
   hasSession: boolean;
 }) {
   const { user, loading } = useAuth();
-  const showSidebar = loading ? hasSession : !!user;
+  const pathname = usePathname();
+  const showSidebar = pathname !== "/" && (loading ? hasSession : !!user);
 
   if (showSidebar) {
     return (
@@ -34,7 +31,7 @@ export default function AppShell({
   return (
     <>
       <Navbar />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6">{children}</main>
       <Footer />
     </>
   );

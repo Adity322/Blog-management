@@ -97,7 +97,7 @@ export default function BlogForm({ blog }: { blog?: Blog }) {
     errors[k] && <p className="mt-1.5 text-sm text-red-700">{errors[k]}</p>;
 
   return (
-    <section className="mx-auto max-w-3xl pt-10">
+    <section className="py-10">
       <h1 className="text-4xl">
         {editing ? (
           <>Edit your <em className="text-accent">post</em></>
@@ -106,20 +106,37 @@ export default function BlogForm({ blog }: { blog?: Blog }) {
         )}
       </h1>
 
-      <form onSubmit={onSubmit} noValidate className="mt-8 space-y-7">
-        <div>
-          <label htmlFor="title" className="sr-only">Title</label>
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
+      >
+        <div className="min-w-0 space-y-6">
+        <div className="rounded-[1.75rem] bg-sand p-5 md:p-6">
+          <label htmlFor="title" className="mb-2 block text-xs uppercase tracking-widest text-muted">Title</label>
           <input
             id="title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Post title"
             aria-invalid={!!errors.title}
-            className="no-outline w-full border-0 border-b border-rule bg-transparent px-0 py-2 font-display text-3xl placeholder:text-muted/50 focus:border-accent"
+            className="no-outline w-full rounded-2xl border border-rule bg-paper px-5 py-3 text-2xl placeholder:text-muted/50 focus:border-accent"
           />
           {err("title")}
         </div>
 
+        <div className="rounded-[1.75rem] bg-sand p-5 md:p-6">
+          <span className="mb-2 block font-sans text-xs uppercase tracking-widest text-muted">
+            Body
+          </span>
+          <RichTextEditor value={body} onChange={setBody} invalid={!!errors.description} />
+          {err("description")}
+        </div>
+
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-6">
+        <div className="rounded-[1.75rem] bg-sand p-5 md:p-6">
         <CoverImageField
           src={shownImage}
           isNew={!!file}
@@ -130,34 +147,26 @@ export default function BlogForm({ blog }: { blog?: Blog }) {
           onRemove={removeCover}
           onUndoRemove={() => setRemoveExisting(false)}
         />
-
-        <div>
-          <span className="mb-2 block font-sans text-xs uppercase tracking-widest text-muted">
-            Body
-          </span>
-          <RichTextEditor value={body} onChange={setBody} invalid={!!errors.description} />
-          {err("description")}
         </div>
 
-        {formError && <p role="alert" className="text-base text-red-700">{formError}</p>}
-
-        {/* Stays at the bottom of the screen so Save is always reachable */}
-        <div className="sticky bottom-0 -mx-6 flex items-center gap-6 border-t border-rule bg-paper/95 px-6 py-4 backdrop-blur">
+        <div className="grid gap-3 rounded-[1.75rem] bg-sand p-5 md:p-6 lg:order-first">
+          {formError && <p role="alert" className="text-base text-red-700">{formError}</p>}
           <button
             type="submit"
             disabled={submitting}
-            className="bg-accent px-7 py-2.5 text-paper transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="rounded-full bg-accent px-7 py-3 text-paper transition-opacity hover:opacity-90 disabled:opacity-60"
           >
             {submitting ? "Saving…" : editing ? "Save changes" : "Publish"}
           </button>
           <button
             type="button"
             onClick={() => router.back()}
-            className="text-muted underline-offset-4 hover:text-ink hover:underline"
+            className="rounded-full bg-paper px-7 py-3 text-muted hover:text-ink"
           >
             Cancel
           </button>
         </div>
+        </aside>
       </form>
     </section>
   );

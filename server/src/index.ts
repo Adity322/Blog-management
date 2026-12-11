@@ -35,8 +35,6 @@ app.get("/api/health", async (_req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/blogs", blogRoutes);
-
-// Central error handler: keep this last, after all routes
 app.use(
   (err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error(err);

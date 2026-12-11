@@ -16,8 +16,6 @@ export const stripHtml = (s: string): string =>
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-// Older posts were saved as plain text; turn them into paragraphs for the editor.
 export const toEditorHtml = (s: string): string =>
   isHtml(s)
     ? s

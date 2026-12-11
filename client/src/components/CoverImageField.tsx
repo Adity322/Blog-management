@@ -88,11 +88,10 @@ export default function CoverImageField({
       {src ? (
         <div
           {...dragProps}
-          className={`group relative h-56 w-full overflow-hidden border bg-white/60 ${
+          className={`group relative h-56 w-full overflow-hidden rounded-2xl border bg-paper ${
             dragging ? "border-accent" : "border-rule"
           }`}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt="Cover preview" className="h-full w-full object-cover" />
           {isNew && (
             <span className="absolute left-3 top-3 rounded-sm bg-accent px-2 py-0.5 font-sans text-xs text-paper">
@@ -124,12 +123,12 @@ export default function CoverImageField({
           onClick={open}
           {...dragProps}
           aria-describedby="cover-hint"
-          className={`flex h-44 w-full flex-col items-center justify-center gap-2 border-2 border-dashed px-6 text-center transition-colors ${
+          className={`flex h-44 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 text-center transition-colors ${
             dragging
               ? "border-accent bg-accent/5"
               : error
-                ? "border-red-700 bg-white/40"
-                : "border-rule bg-white/40 hover:border-accent hover:bg-white/70"
+                ? "border-red-700 bg-paper"
+                : "border-accent/30 bg-paper hover:border-accent"
           }`}
         >
           <span className="grid size-11 place-items-center rounded-full bg-accent/10 text-accent">

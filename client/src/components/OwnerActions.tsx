@@ -1,33 +1,44 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import DeleteDialog from "@/components/DeleteDialog";
 
-export default function OwnerActions({ blogId, ownerId }: { blogId: number; ownerId: number }) {
+export default function OwnerActions({
+  blogId,
+  ownerId,
+  title,
+}: {
+  blogId: number;
+  ownerId: number;
+  title: string;
+}) {
   const { user } = useAuth();
   const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
   if (!user || user.id !== ownerId) return null;
 
-  const onDelete = async () => {
-    if (!window.confirm("Delete this post permanently?")) return;
-    const res = await fetch(`/api/blogs/${blogId}`, { method: "DELETE" });
-    if (res.ok) {
-      router.push("/dashboard");
-      router.refresh();
-    } else {
-      window.alert("Could not delete the post.");
-    }
-  };
-
   return (
-    <div className="mt-4 flex gap-5 text-base">
-      <Link href={`/blogs/${blogId}/edit`} className="text-accent underline-offset-4 hover:underline">
+    <div className="grid gap-3 rounded-[1.75rem] bg-sand p-5">
+      <Link href={`/blogs/${blogId}/edit`} className="rounded-full bg-accent px-6 py-3 text-center text-paper hover:opacity-90">
         Edit post
       </Link>
-      <button onClick={onDelete} className="text-red-700 underline-offset-4 hover:underline">
+      <button onClick={() => setConfirming(true)} className="rounded-full bg-paper px-6 py-3 text-red-700 hover:bg-red-50">
         Delete
       </button>
+      {confirming && (
+        <DeleteDialog
+          blogId={blogId}
+          title={title}
+          onClose={() => setConfirming(false)}
+          onDeleted={() => {
+            router.push("/dashboard");
+            router.refresh();
+          }}
+        />
+      )}
     </div>
   );
 }

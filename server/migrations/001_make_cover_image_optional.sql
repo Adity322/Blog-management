@@ -1,2 +1,0 @@
-USE blog_app;
-ALTER TABLE blogs MODIFY image VARCHAR(255) NULL;

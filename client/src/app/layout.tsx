@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { DM_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { ToastProvider } from "@/context/ToastContext";
 import AppShell from "@/components/AppShell";
 
 const dmSans = DM_Sans({
@@ -22,7 +23,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={dmSans.variable}>
       <body className="flex min-h-screen flex-col">
         <AuthProvider>
-          <AppShell hasSession={hasSession}>{children}</AppShell>
+          <ToastProvider>
+            <AppShell hasSession={hasSession}>{children}</AppShell>
+          </ToastProvider>
         </AuthProvider>
       </body>
     </html>

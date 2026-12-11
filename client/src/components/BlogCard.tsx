@@ -2,12 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Blog } from "@/types/blog";
 import { stripHtml } from "@/lib/html";
-
-export const readMinutes = (html: string): number => {
-  const text = stripHtml(html);
-  const words = text ? text.split(/\s+/).length : 0;
-  return Math.max(1, Math.round(words / 220));
-};
+import { formatTimestamp } from "@/lib/format";
 
 export default function BlogCard({ blog, priority = false }: { blog: Blog; priority?: boolean }) {
   return (
@@ -37,10 +32,10 @@ export default function BlogCard({ blog, priority = false }: { blog: Blog; prior
 
       <div className="flex flex-1 flex-col px-2 pb-2 pt-6">
         <p className="text-sm text-muted">
-          {blog.author_name} · {readMinutes(blog.description)} min read
+          {blog.author_name} · {formatTimestamp(blog.created_at)}
         </p>
-        <h2 className="mt-3 line-clamp-3 text-2xl md:text-[1.75rem]">{blog.title}</h2>
-        <p className="mt-3 line-clamp-3 text-lg text-muted">{stripHtml(blog.description)}</p>
+        <h2 className="mt-3 line-clamp-2 min-h-[2lh] break-words text-2xl md:text-[1.75rem]">{blog.title}</h2>
+        <p className="mt-3 line-clamp-3 min-h-[3lh] break-words text-lg text-muted">{stripHtml(blog.description)}</p>
         <span className="mt-auto flex items-center gap-2 pt-8 text-lg text-accent">
           Read article
           <svg

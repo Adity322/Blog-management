@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBlog } from "@/lib/api";
-import { formatDate } from "@/lib/format";
+import { getBlog, getBlogs } from "@/lib/api";
+import { formatTimestamp } from "@/lib/format";
 import { isHtml } from "@/lib/html";
+import BackLink from "@/components/BackLink";
 import OwnerActions from "@/components/OwnerActions";
-import { readMinutes } from "@/components/BlogCard";
 
 export default async function BlogDetailPage({
   params,
@@ -15,41 +15,66 @@ export default async function BlogDetailPage({
   const { id } = await params;
   const blog = await getBlog(id);
   if (!blog) notFound();
+  const more = (await getBlogs().catch(() => [])).filter((b) => b.id !== blog.id).slice(0, 4);
 
   return (
-    <article className="mx-auto max-w-3xl py-10 md:py-14">
-      <Link href="/" className="text-base text-accent underline-offset-4 hover:underline">
-        ← Back to all posts
-      </Link>
+    <div className="py-8 md:py-10">
+      <BackLink />
 
-      <p className="mt-8 text-sm text-muted">
-        {blog.author_name} · {formatDate(blog.publish_date)} · {readMinutes(blog.description)} min read
-      </p>
-      <h1 className="mt-3 text-4xl md:text-6xl">{blog.title}</h1>
-      <OwnerActions blogId={blog.id} ownerId={blog.user_id} />
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <article className="min-w-0 rounded-[1.75rem] bg-sand p-4 md:p-6">
+          <div className="rounded-2xl bg-paper p-5 md:p-8">
+            <h1 className="break-words text-3xl md:text-4xl">{blog.title}</h1>
+            <p className="mt-4 text-sm text-muted">
+              By <span className="font-semibold text-ink">{blog.author_name}</span> ·{" "}
+              {formatTimestamp(blog.created_at)}
+            </p>
 
-      {blog.image && (
-        <div className="relative mt-8 h-72 w-full overflow-hidden rounded-3xl sm:h-[28rem]">
-          <Image
-            src={blog.image}
-            alt={blog.title}
-            fill
-            sizes="(min-width: 768px) 768px, 100vw"
-            className="object-cover"
-            priority
-          />
-        </div>
-      )}
+            {blog.image && (
+              <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-2xl">
+                <Image
+                  src={blog.image}
+                  alt={blog.title}
+                  fill
+                  sizes="(min-width: 1024px) 700px, 100vw"
+                  className="object-cover"
+                  priority
+                />
+              </div>
+            )}
 
-      {isHtml(blog.description) ? (
-        <div
-          className="blog-prose mt-10 text-lg"
-          // Sanitized on the server (sanitize-html) before it is stored.
-          dangerouslySetInnerHTML={{ __html: blog.description }}
-        />
-      ) : (
-        <p className="mt-10 whitespace-pre-line text-lg">{blog.description}</p>
-      )}
-    </article>
+            {isHtml(blog.description) ? (
+              <div
+                className="blog-prose mt-8 break-words text-lg"
+                dangerouslySetInnerHTML={{ __html: blog.description }}
+              />
+            ) : (
+              <p className="mt-8 whitespace-pre-line break-words text-lg">{blog.description}</p>
+            )}
+          </div>
+        </article>
+
+        <aside className="min-w-0 space-y-6 lg:sticky lg:top-24">
+          <OwnerActions blogId={blog.id} ownerId={blog.user_id} title={blog.title} />
+          {more.length > 0 && (
+            <div className="rounded-[1.75rem] bg-sand p-5">
+              <h2 className="text-xl">More articles</h2>
+              <ul className="mt-4 space-y-3">
+                {more.map((b) => (
+                  <li key={b.id}>
+                    <Link href={`/blogs/${b.id}`} className="group block rounded-2xl bg-paper p-4">
+                      <p className="line-clamp-2 break-words font-medium group-hover:text-accent">{b.title}</p>
+                      <p className="mt-1 text-sm text-muted">
+                        {b.author_name} · {formatTimestamp(b.created_at)}
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
   );
 }

@@ -37,8 +37,6 @@ h3 {
   line-height: 1.08;
   text-wrap: balance;
 }
-
-/* Two-tone headings: the highlighted word is coloured, not slanted */
 h1 em,
 h2 em,
 h3 em {
@@ -50,7 +48,6 @@ h3 em {
   outline-offset: 3px;
 }
 
-/* Rich text (editor + rendered posts) */
 .blog-prose > * + * { margin-top: 1em; }
 .blog-prose h2 { font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif; font-size: 1.6rem; margin-top: 1.5em; }
 .blog-prose h3 { font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif; font-size: 1.3rem; margin-top: 1.3em; }
@@ -61,7 +58,9 @@ h3 em {
 .blog-prose code { font-size: 0.9em; background: oklch(0.94 0.015 85); padding: 0.1em 0.3em; }
 .blog-prose pre { background: oklch(0.94 0.015 85); padding: 0.75rem 1rem; overflow-x: auto; }
 .blog-prose hr { border: 0; border-top: 1px solid var(--color-rule); }
-
-/* The editor and the bare title field draw their own focus state */
 .ProseMirror:focus-visible,
 .no-outline:focus-visible { outline: none; }
+.serif {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.025em;
+}

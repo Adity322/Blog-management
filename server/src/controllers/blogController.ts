@@ -13,8 +13,6 @@ const uploadToCloudinary = (buffer: Buffer): Promise<string> =>
       })
       .end(buffer);
   });
-
-// Extracts "blog-app/abc123" from a Cloudinary URL so we can delete the image
 const publicIdFromUrl = (url: string): string | null => {
   const match = url.match(/\/upload\/(?:v\d+\/)?(.+)\.[a-z]+$/i);
   return match ? match[1] : null;

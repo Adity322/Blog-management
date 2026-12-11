@@ -101,7 +101,7 @@ function Btn({
       aria-label={label}
       aria-pressed={on}
       disabled={disabled}
-      onMouseDown={(e) => e.preventDefault()} // keep the text selection while clicking
+      onMouseDown={(e) => e.preventDefault()} 
       onClick={onClick}
       className="grid size-9 place-items-center rounded-sm font-sans text-sm font-semibold text-muted transition-colors hover:bg-ink/5 hover:text-ink disabled:pointer-events-none disabled:opacity-35 aria-pressed:bg-accent/10 aria-pressed:text-accent"
     >
@@ -187,7 +187,7 @@ export default function RichTextEditor({ value, onChange, invalid }: Props) {
 
   return (
     <div
-      className={`border bg-white/70 focus-within:ring-1 ${
+      className={`rounded-2xl border bg-paper focus-within:ring-1 ${
         invalid
           ? "border-red-700 focus-within:ring-red-700/30"
           : "border-rule focus-within:border-accent focus-within:ring-accent/30"
@@ -196,7 +196,7 @@ export default function RichTextEditor({ value, onChange, invalid }: Props) {
       <div
         role="toolbar"
         aria-label="Formatting"
-        className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 border-b border-rule bg-paper px-2 py-1.5"
+        className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 rounded-t-2xl border-b border-rule bg-paper px-2 py-1.5"
       >
         <Btn label="Bold (Ctrl+B)" on={state.bold} onClick={() => c().toggleBold().run()}>
           <Icon>{icons.bold}</Icon>

@@ -6,14 +6,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { Blog } from "@/types/blog";
-import { formatDate } from "@/lib/format";
+import { formatTimestamp } from "@/lib/format";
 import { stripHtml } from "@/lib/html";
+import DeleteDialog from "@/components/DeleteDialog";
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [blogs, setBlogs] = useState<Blog[] | null>(null);
   const [error, setError] = useState("");
+  const [deleting, setDeleting] = useState<Blog | null>(null);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -30,13 +32,6 @@ export default function DashboardPage() {
       active = false;
     };
   }, [user]);
-
-  const onDelete = async (id: number) => {
-    if (!window.confirm("Delete this post permanently?")) return;
-    const res = await fetch(`/api/blogs/${id}`, { method: "DELETE" });
-    if (res.ok) setBlogs((b) => b && b.filter((x) => x.id !== id));
-    else window.alert("Could not delete the post.");
-  };
 
   if (loading || !user) return <p className="py-16 text-muted">Loading…</p>;
 
@@ -83,8 +78,6 @@ export default function DashboardPage() {
         <ul className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {blogs.map((b) => {
             const text = stripHtml(b.description);
-            const words = text ? text.split(/\s+/).length : 0;
-            const minutes = Math.max(1, Math.round(words / 220));
             return (
               <li
                 key={b.id}
@@ -113,7 +106,7 @@ export default function DashboardPage() {
 
                 <div className="flex flex-1 flex-col p-5">
                   <p className="font-sans text-xs uppercase tracking-widest text-muted">
-                    {formatDate(b.publish_date)} · {minutes} min read
+                    {formatTimestamp(b.created_at)}
                   </p>
                   <h2 className="mt-2 text-2xl">
                     <Link href={`/blogs/${b.id}`} className="hover:text-accent">
@@ -130,7 +123,7 @@ export default function DashboardPage() {
                       Edit
                     </Link>
                     <button
-                      onClick={() => onDelete(b.id)}
+                      onClick={() => setDeleting(b)}
                       className="text-red-700 underline-offset-4 hover:underline"
                     >
                       Delete
@@ -147,6 +140,18 @@ export default function DashboardPage() {
             );
           })}
         </ul>
+      )}
+
+      {deleting && (
+        <DeleteDialog
+          blogId={deleting.id}
+          title={deleting.title}
+          onClose={() => setDeleting(null)}
+          onDeleted={() => {
+            setBlogs((list) => list && list.filter((x) => x.id !== deleting.id));
+            setDeleting(null);
+          }}
+        />
       )}
     </section>
   );

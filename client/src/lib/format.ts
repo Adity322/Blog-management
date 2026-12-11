@@ -6,3 +6,10 @@ export function formatDate(value: string): string {
   ];
   return `${months[m - 1]} ${d}, ${y}`;
 }
+export const formatTimestamp = (value: string): string =>
+  new Date(value).toLocaleDateString("en-US", {
+    timeZone: "Asia/Kolkata",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });

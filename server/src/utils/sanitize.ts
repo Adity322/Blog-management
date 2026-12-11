@@ -1,6 +1,4 @@
 import sanitizeHtml from "sanitize-html";
-
-// Whitelist of tags the rich text editor can produce. Everything else is stripped.
 export const cleanHtml = (dirty: string): string =>
   sanitizeHtml(dirty, {
     allowedTags: [

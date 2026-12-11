@@ -28,6 +28,12 @@ const icons = {
       <polyline points="9 22 9 12 15 12 15 22" />
     </>
   ),
+  read: (
+    <>
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+    </>
+  ),
   posts: (
     <>
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -70,9 +76,8 @@ export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" || /^\/blogs\/\d+$/.test(pathname) : pathname === href;
+    href === "/read" ? pathname === "/read" || /^\/blogs\/\d+$/.test(pathname) : pathname === href;
 
   const onLogout = async () => {
     setOpen(false);
@@ -96,6 +101,7 @@ export default function Sidebar() {
   const nav = (
     <nav aria-label="Main" className="flex flex-col gap-1">
       {item("/", "Home", icons.home)}
+      {item("/read", "Read articles", icons.read)}
       {item("/dashboard", "My posts", icons.posts)}
       {item("/blogs/new", "Write", icons.write)}
     </nav>
@@ -124,7 +130,6 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-rule md:flex">
         <Link
           href="/"
@@ -135,8 +140,6 @@ export default function Sidebar() {
         <div className="flex-1 overflow-y-auto px-3">{nav}</div>
         {account}
       </aside>
-
-      {/* Mobile: slim top bar, the menu slides over the page */}
       {open && (
         <div
           className="fixed inset-0 z-10 bg-ink/30 md:hidden"

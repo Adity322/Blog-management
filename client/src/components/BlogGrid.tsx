@@ -3,8 +3,6 @@
 import { useMemo, useState } from "react";
 import { Blog } from "@/types/blog";
 import BlogCard from "@/components/BlogCard";
-
-// Posts have no categories yet, so the pills filter by author.
 export default function BlogGrid({ blogs }: { blogs: Blog[] }) {
   const [active, setActive] = useState<string | null>(null);
 

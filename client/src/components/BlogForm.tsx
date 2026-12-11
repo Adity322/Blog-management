@@ -52,6 +52,8 @@ export default function BlogForm({ blog }: { blog?: Blog }) {
     if (title.trim().length < 3 || title.trim().length > 255)
       next.title = "Title must be 3 to 255 characters";
     if (stripHtml(body).length < 10) next.description = "Write at least 10 characters";
+    if ((!file && !blog?.image) || removeExisting)
+      next.image = "A cover image is required to publish a blog post";
     return next;
   };
 

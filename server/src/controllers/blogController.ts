@@ -69,7 +69,7 @@ export const getBlog = async (req: Request, res: Response) => {
 };
 
 export const createBlog = async (req: Request, res: Response) => {
-  const { errors, title, description } = validate(req.body, false, !!req.file);
+  const { errors, title, description } = validate(req.body, true, !!req.file);
   if (Object.keys(errors).length) return res.status(400).json({ errors });
 
   const imageUrl = req.file ? await uploadToCloudinary(req.file.buffer) : null;
@@ -95,10 +95,14 @@ export const updateBlog = async (req: Request, res: Response) => {
   if (existing[0].user_id !== req.user!.id)
     return res.status(403).json({ message: "You can only edit your own posts" });
 
-  const { errors, title, description } = validate(req.body, false, !!req.file);
+  const oldImage: string | null = existing[0].image;
+  const { errors, title, description } = validate(
+    req.body,
+    !req.file && (!oldImage || req.body.remove_image === "true"),
+    !!req.file
+  );
   if (Object.keys(errors).length) return res.status(400).json({ errors });
 
-  const oldImage: string | null = existing[0].image;
   let imageUrl: string | null = oldImage;
   if (req.file) imageUrl = await uploadToCloudinary(req.file.buffer);
   else if (req.body.remove_image === "true") imageUrl = null;

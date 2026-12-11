@@ -69,7 +69,7 @@ export default function CoverImageField({
         id="cover-label"
         className="mb-2 block font-sans text-xs uppercase tracking-widest text-muted"
       >
-        Cover image <span className="normal-case tracking-normal">(optional)</span>
+        Cover image <span className="normal-case tracking-normal text-red-700">(required)</span>
       </span>
 
       <input
